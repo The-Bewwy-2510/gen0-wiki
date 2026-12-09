@@ -257,6 +257,7 @@ details.fold.l3 > summary::after { border-color: #fff; right: 14px; width: 8px; 
 details.fold > summary:hover > .wbar { background: #fff; }
 details.fold > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 details.fold > .foldbody { padding-top: 12px; }
+details.fold.barfold > .foldbody > :first-child { margin-top: 0; }   /* a plain bar made collapsible keeps its spacing */
 details.fold.l3 > .foldbody { padding: 8px 0 4px; }
 details.fold:not([open]) > summary > h2.wbar::after { width: 8%; }
 .wbar3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.08);

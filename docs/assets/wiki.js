@@ -154,6 +154,17 @@
   });
 
   // ------------------------------------------------------------------ collapsible sections (<details class="fold">)
+  // Every plain white bar (bar() in the generator) is made collapsible too, open by default: the bar and everything
+  // after it, up to the next bar, go into a <details class="fold l2 barfold" open>. Folds the generator already
+  // made with fold() keep their own default (most start closed). Without JavaScript the page is unchanged.
+  $$("h2.wbar").forEach(h => {
+    if (h.parentElement.tagName === "SUMMARY") return;
+    const d = document.createElement("details"), s = document.createElement("summary"), b = document.createElement("div");
+    d.className = "fold l2 barfold"; d.open = true; b.className = "foldbody";
+    h.replaceWith(d); s.appendChild(h); d.append(s, b);
+    const stop = n => n.nodeType === 1 && (n.matches("h2.wbar, details.fold.l2") || n.querySelector("h2.wbar, details.fold.l2"));
+    for (let n = d.nextSibling; n && !stop(n); n = d.nextSibling) b.appendChild(n);
+  });
   // A link to a section (contents bar, #hash, search result) opens every fold around it first.
   function openTo(id, scroll) {
     let el = null;
@@ -178,7 +189,7 @@
     fa.innerHTML = '<button type="button" data-o="1">Open all</button><button type="button" data-o="0">Close all</button>';
     fa.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      $$("details.fold", scope).forEach(d => { d.open = b.dataset.o === "1"; });
+      $$("details.fold:not(.barfold)", scope).forEach(d => { d.open = b.dataset.o === "1"; });
     });
   });
   // a filter box whose rows sit inside closed folds opens those folds while something is typed
