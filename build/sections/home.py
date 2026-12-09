@@ -862,8 +862,8 @@ def build_about(site, c):
     b.append("<p>This wiki is made by fans and is not affiliated with or endorsed by Systemic Reaction or Avalanche "
              "Studios Group. Generation Zero is a trademark of Systemic Reaction / Avalanche Studios Group.</p>")
     b.append(bar("Found a mistake?"))
-    b.append("<p>If something looks wrong, please open an issue on "
-             "<a href=\"https://github.com/The-Bewwy-2510/gen0-wiki\" rel=\"noopener\">GitHub</a>.</p>")
+    b.append("<p>If something looks wrong, please email "
+             "<a href=\"mailto:TheBewwy2510@protonmail.com\">TheBewwy2510@protonmail.com</a>.</p>")
     b.append("<p class=\"small dim\">Font: Open Sans (SIL Open Font License).</p>")
     site.page("about.html", "About this wiki", "\n".join(b), "home", lead=lead, head_extra=CSS,
               desc="Where this wiki's information comes from, picture credits and how to report a mistake.")
