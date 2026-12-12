@@ -298,7 +298,7 @@ body.lbopen { overflow: hidden; }
   background: rgba(0,0,0,.93); backdrop-filter: blur(4px); cursor: zoom-out; }
 .lightbox[hidden] { display: none; }
 .lightbox figure { margin: 0; display: grid; justify-items: center; gap: 10px; max-width: 100%; }
-.lightbox img { width: min(92vw, 900px); max-height: calc(100vh - 110px); object-fit: contain; cursor: default;
+.lightbox img { width: min(92vw, 900px); max-width: 92vw; height: auto; max-height: calc(100vh - 110px); object-fit: contain; cursor: default;
   background: radial-gradient(ellipse at center, rgba(255,255,255,.09), transparent 70%); }
 .lightbox figcaption { color: var(--dim); font-size: 14px; text-align: center; line-height: 1.4; }
 .lightbox figcaption:empty { display: none; }

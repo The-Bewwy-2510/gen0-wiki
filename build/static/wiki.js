@@ -263,7 +263,10 @@
       document.body.appendChild(lbox);
     }
     const big = $("img", lbox);
-    big.src = img.currentSrc || img.src; big.alt = img.alt || "";
+    const full = img.parentNode.dataset.full;     // a larger copy, if the page has one
+    // shown at 1.5 x its own size at most (up to 900 px), so small pictures aren't blown up into a blur
+    big.style.width = ""; big.onload = () => { big.style.width = Math.min(900, Math.round(big.naturalWidth * 1.5)) + "px"; };
+    big.src = full ? new URL(full, document.baseURI).href : (img.currentSrc || img.src); big.alt = img.alt || "";
     $("figcaption", lbox).textContent = img.alt || "";
     lbox.setAttribute("aria-label", img.alt || "Picture");
     lboxBack = from || null;

@@ -386,7 +386,7 @@ def picture(site, v, small=False, thumb=None):
         return NOPIC if not small else ""
     if small:
         return tag_
-    tag_ = zoomable(tag_)
+    tag_ = zoomable(tag_, site.large(im["path"]))
     if im.get("source") == "render":
         return tag_ + '<span class="swcap">Rendered from the game\'s own 3D model</span>'
     return (tag_ + f'<span class="swcap">Picture: <a href="{esc(im["source"])}" rel="nofollow">Generation Zero '
