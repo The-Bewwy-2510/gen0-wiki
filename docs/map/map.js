@@ -14,9 +14,26 @@
       try { const v = localStorage.getItem("gen0map." + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; }
     },
     set(k, v) {
+      if (!persist && /^map(Enabled|Regions|Advanced)$/.test(k)) return;   // a linked view: keep the saved filters
       try { localStorage.setItem("gen0map." + k, JSON.stringify(v)); } catch (_) { /* storage unavailable */ }
     },
   };
+
+  // ------------------------------------------------------------------ links into the map
+  // index.html?show=gnomes,loc_church&region=forest&at=X,Z&zoom=0.6&focus=Name opens the map with only those
+  // categories (map/markers.json sub keys, loc_<kind> for locations, loot_* for placed loot) and regions ticked,
+  // centred on world coordinates X,Z, and with the popup of the marker called Name open. Pages like the Gen0 Wiki
+  // link here. A linked view doesn't overwrite the filters you saved, until you change one yourself.
+  const LINK = (() => {
+    const q = new URLSearchParams(location.search), list = (k) => (q.get(k) || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const at = list("at").map(Number);
+    const L = { show: list("show"), region: list("region"), focus: q.get("focus") || "",
+      at: at.length === 2 && at.every(Number.isFinite) ? at : null, zoom: Number(q.get("zoom")) || 0 };
+    L.any = !!(L.show.length || L.region.length || L.at || L.focus);
+    L.loot = L.show.some((k) => k.startsWith("loot_"));
+    return L;
+  })();
+  let persist = !LINK.any;            // false while a linked view is shown: then the filters aren't saved
 
   // ------------------------------------------------------------------ map
   const MapView = (() => {
@@ -54,9 +71,10 @@
     async function start() {
       started = true;
       stage = qs("#mapStage"); tilesEl = qs("#mapTiles"); mkEl = qs("#mapLayer"); legsEl = qs("#mapLegs"); popEl = qs("#mapPopup");
-      // both files download at once (index.html already asked for them); the locations are optional
+      // the files download at once (index.html already asked for them); the locations and side missions are optional
       const markersReq = fetch("map/markers.json");
       const locationsReq = fetch("map/locations.json").then((r) => r.json()).catch(() => null);
+      const sideReq = fetch("map/side_missions.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       try {
         D = await (await markersReq).json();
       } catch (e) {
@@ -65,6 +83,7 @@
       }
       toL3 = L3 / D.world;
       addLocations(await locationsReq);
+      addSideMissions(await sideReq);
       mains = D.mains;
       D.subs.forEach((sb) => { subs[sb.key] = sb; (subsOf[sb.main] = subsOf[sb.main] || []).push(sb); });
       items = D.items.map((it, i) => ({ ...it, i, X: L3 / 2 + it.x * toL3, Z: L3 / 2 + it.z * toL3 }));
@@ -74,22 +93,55 @@
       (D.regions || []).forEach((r) => { regions[r.key] = r; regionOn[r.key] = savedR && r.key in savedR ? !!savedR[r.key] : true; });
       // every category starts closed except the regions (remembered once changed)
       collapsed = store.get("mapCollapsed2", null) || Object.fromEntries(D.mains.map((m) => [m.key, true]));
+      D.mains.forEach((m) => { if (!(m.key in collapsed)) collapsed[m.key] = true; });   // a category added since: closed too
+      if (LINK.any) applyLinkFilters();
       setPanel(store.get("mapPanel", true) !== false);
       sizeIx = Math.max(0, Math.min(SIZES.length - 1, Number.isFinite(+store.get("mapIconSize2", 1)) ? +store.get("mapIconSize2", 1) : 1));
-      adv = store.get("mapAdvanced", false) === true;
+      adv = LINK.loot || store.get("mapAdvanced", false) === true;   // a link to placed loot turns Extra Locations on
       applySize(); applyAdv();
       bindPanel();
       buildPanel();
       if (adv) loadLoot();
       measure();
       fitContent();
+      if (LINK.at) centerOn(LINK.at[0], LINK.at[1], LINK.zoom || 0.6);
       bindEvents();
+      // the user changing a filter makes the view theirs: from then on it is saved as usual
+      qs("#mapPanel").addEventListener("pointerdown", () => { persist = true; }, true);
+      if (LINK.focus) (LINK.loot ? loadLoot() || Promise.resolve() : Promise.resolve()).then(() => setTimeout(focusLinked, 60));
       new ResizeObserver(() => {
         if (!stage.clientWidth || !stage.clientHeight) return;
         const ow = W, oh = H; measure();
         tx += (W - ow) / 2; ty += (H - oh) / 2; clamp(); schedule();
       }).observe(stage);
       schedule();
+    }
+
+    // ---------------- linked view (see LINK) ----------------
+    function applyLinkFilters() {
+      if (LINK.show.length) {
+        D.subs.forEach((sb) => { enabled[sb.key] = LINK.show.includes(sb.key); });
+        // open the categories that have a ticked entry, so the panel shows what is on
+        D.subs.forEach((sb) => { if (enabled[sb.key]) collapsed[sb.main] = false; });
+      }
+      if (LINK.region.length) (D.regions || []).forEach((r) => { regionOn[r.key] = LINK.region.includes(r.key); });
+    }
+    function centerOn(x, z, scale) {
+      s = Math.min(maxS, Math.max(minS, scale));
+      tx = W / 2 - (L3 / 2 + x * toL3) * s; ty = H / 2 - (L3 / 2 + z * toL3) * s;
+      clamp(); needCluster = true; schedule();
+    }
+    function focusLinked() {
+      const want = LINK.focus.toLowerCase();
+      let best = null, bd = Infinity;
+      for (const it of items) {
+        if (!isVis(it) || String(it.n).toLowerCase() !== want) continue;
+        const d = LINK.at ? Math.hypot(it.x - LINK.at[0], it.z - LINK.at[1]) : 0;
+        if (d < bd) { bd = d; best = it; }
+      }
+      if (!best) return;
+      if (!LINK.at) centerOn(best.x, best.z, LINK.zoom || 0.6);
+      render(); openPopup(best);
     }
 
     // The map locations (map/locations.json): one category right under the regions,
@@ -107,6 +159,19 @@
       }), ...D.subs];
       D.items = D.items.concat(G.list.map((x) => ({ s: "loc_" + x.kind, n: x.name, x: x.x, z: x.z, r: x.region, d: x.region === "alpine" ? 1 : 0,
         loc: x.hash, g: glyph(x.icon) })));
+    }
+
+    // Where the side missions start (map/side_missions.json): a category of its own after the others, set apart by
+    // the wide rule above and below it, a sub category per content pack; the markers look like the game's side
+    // mission icon (white chevrons on its teal diamond)
+    function addSideMissions(S) {
+      if (!S || !S.list || !S.list.length) return;
+      const packs = S.packs.filter((p) => S.list.some((x) => x.pack === p.key));
+      D.mains = [...D.mains, { key: "sidemissions", name: "Side Missions", group: "sidemissions", wide: true }];
+      D.subs = [...D.subs, ...packs.map((p) => ({ key: "sm_" + p.key, name: p.name, main: "sidemissions", mk: "side", color: "255, 255, 255",
+        glyph: "map/glyphs/side_missions.png", icon: "map/icons/side_missions.png", count: S.list.filter((x) => x.pack === p.key).length }))];
+      D.items = D.items.concat(S.list.map((x) => ({ s: "sm_" + x.pack, n: x.name, x: x.x, z: x.z, r: x.region, d: x.pack === "alpine" ? 1 : 0,
+        l: "Start: " + [x.place, x.note].filter(Boolean).join(". "), ms: x.id })));
     }
 
     function measure() { W = stage.clientWidth; H = stage.clientHeight; minS = Math.min(W, H) / L3 * 0.85; }
@@ -273,7 +338,7 @@
 
     function markerHTML(it, extra = "") {
       const sb = subs[it.s];
-      const cls = `mk${it.loc !== undefined ? " loc" : ""}${extra}`;
+      const cls = `mk${it.loc !== undefined ? " loc" : ""}${sb.mk ? " " + sb.mk : ""}${extra}`;
       const title = esc(it.n);
       return `<div class="${cls}" data-item="${it.i}" style="--g:url('${it.g || sb.glyph}')${sb.color ? `;--mk:${sb.color}` : ""}" title="${title}"><i></i></div>`;
     }
@@ -559,7 +624,8 @@
         const list = subsOf[m.key] || [];
         // a separator line between the regions and the categories, and between groups of categories
         if (m.adv && !advOpen) { h += `<div class="madvcats" id="mapAdvCats"${adv ? "" : " hidden"}>`; advOpen = true; }
-        if ((h && group === null) || (group !== null && m.group !== group)) h += `<div class="msep"></div>`;
+        if (m.wide) h += `<div class="mwide"></div>`;     // the side missions: the wide rule, as above the placed loot
+        else if ((h && group === null) || (group !== null && m.group !== group)) h += `<div class="msep"></div>`;
         group = m.group;
         if (list.length === 1) {           // a category with a single entry: just its header, no list to open
           const sb = list[0];
@@ -659,7 +725,8 @@
         D.subs = [...D.subs, ...subsL];
         subsL.forEach((sb) => {
           subs[sb.key] = sb; (subsOf[sb.main] = subsOf[sb.main] || []).push(sb);
-          enabled[sb.key] = sb.key in saved ? !!saved[sb.key] : false;
+          enabled[sb.key] = LINK.show.length ? LINK.show.includes(sb.key) : sb.key in saved ? !!saved[sb.key] : false;
+          if (enabled[sb.key] && LINK.show.length) collapsed[sb.main] = false;
         });
         mainsL.forEach((m) => { if (!(m.key in collapsed)) collapsed[m.key] = true; });
         const base = items.length;

@@ -1,0 +1,377 @@
+{
+ "_about": "Machine pictures, rendered for this wiki from the game's own rigged 3D models (extracted with the DECA tools), one action pose per machine type taken from the game's own animations (pose = the animation clip).",
+ "images": {
+  "Firebird": {
+   "Scout": {
+    "path": "img/machines/firebird_scout.webp",
+    "source": "render",
+    "model": "firebird_classa_load01",
+    "pose": "strafe_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Soldier": {
+    "path": "img/machines/firebird_soldier.webp",
+    "source": "render",
+    "model": "firebird_classb_load01",
+    "pose": "strafe_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Spetsnaz": {
+    "path": "img/machines/firebird_spetsnaz.webp",
+    "source": "render",
+    "model": "firebird_classc_load01",
+    "pose": "strafe_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Harvester": {
+   "Prototype": {
+    "path": "img/machines/harvester_prototype.webp",
+    "source": "render",
+    "model": "harv_classa_load01",
+    "pose": "attack_l",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/harvester_military.webp",
+    "source": "render",
+    "model": "harv_classb_load01",
+    "pose": "attack_l",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/harvester_fnix.webp",
+    "source": "render",
+    "model": "harv_classc_load01",
+    "pose": "attack_l",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/harvester_apocalypse.webp",
+    "source": "render",
+    "model": "harv_classd_load01",
+    "pose": "attack_l",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Hunter": {
+   "Prototype": {
+    "path": "img/machines/hunter_prototype.webp",
+    "source": "render",
+    "model": "hunt_classa_load01",
+    "pose": "ready_shoulder_stance_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/hunter_military.webp",
+    "source": "render",
+    "model": "hunt_classb_load01",
+    "pose": "ready_shoulder_stance_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/hunter_fnix.webp",
+    "source": "render",
+    "model": "hunt_classc_load01",
+    "pose": "ready_shoulder_stance_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/hunter_apocalypse.webp",
+    "source": "render",
+    "model": "hunt_classd_load01",
+    "pose": "ready_shoulder_stance_01",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Lynx": {
+   "Scout": {
+    "path": "img/machines/lynx_scout.webp",
+    "source": "render",
+    "model": "lynx_classa_load01",
+    "pose": "roll_fwd_left_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Soldier": {
+    "path": "img/machines/lynx_soldier.webp",
+    "source": "render",
+    "model": "lynx_classb_load01",
+    "pose": "roll_fwd_left_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Spetsnaz": {
+    "path": "img/machines/lynx_spetsnaz.webp",
+    "source": "render",
+    "model": "lynx_classc_load01",
+    "pose": "roll_fwd_left_01",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Reaper": {
+   "Rival": {
+    "path": "img/machines/reaper_rival.webp",
+    "source": "render",
+    "model": "drea_classr1_load01",
+    "pose": "attack_melee_r_stamp",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Runner": {
+   "Prototype": {
+    "path": "img/machines/runner_prototype.webp",
+    "source": "render",
+    "model": "skir_classa_load01",
+    "pose": "runloop_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/runner_military.webp",
+    "source": "render",
+    "model": "skir_classb_load01",
+    "pose": "runloop_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/runner_fnix.webp",
+    "source": "render",
+    "model": "skir_classc_load01",
+    "pose": "runloop_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/runner_apocalypse.webp",
+    "source": "render",
+    "model": "skir_classd_load01",
+    "pose": "runloop_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Seeker": {
+   "Prototype": {
+    "path": "img/machines/seeker_prototype.webp",
+    "source": "render",
+    "model": "scou_classa_load01",
+    "pose": "landing",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/seeker_military.webp",
+    "source": "render",
+    "model": "scou_classb_load01",
+    "pose": "landing",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/seeker_fnix.webp",
+    "source": "render",
+    "model": "scou_classc_load01",
+    "pose": "landing",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/seeker_apocalypse.webp",
+    "source": "render",
+    "model": "scou_classd_load01",
+    "pose": "landing",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Tank": {
+   "Prototype": {
+    "path": "img/machines/tank_prototype.webp",
+    "source": "render",
+    "model": "drea_classa_load01",
+    "pose": "attack_melee_r_stamp",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/tank_military.webp",
+    "source": "render",
+    "model": "drea_classb_load01",
+    "pose": "attack_melee_r_stamp",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/tank_fnix.webp",
+    "source": "render",
+    "model": "drea_classc_load01",
+    "pose": "attack_melee_r_stamp",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/tank_apocalypse.webp",
+    "source": "render",
+    "model": "drea_classd_load01",
+    "pose": "attack_melee_r_stamp",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Tick": {
+   "Prototype": {
+    "path": "img/machines/tick_prototype.webp",
+    "source": "render",
+    "model": "pest_classa_load01",
+    "pose": "attack_melee_jump_loop",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Military": {
+    "path": "img/machines/tick_military.webp",
+    "source": "render",
+    "model": "pest_classb_load01",
+    "pose": "attack_melee_jump_loop",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "FNIX": {
+    "path": "img/machines/tick_fnix.webp",
+    "source": "render",
+    "model": "pest_classc_load01",
+    "pose": "attack_melee_jump_loop",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Apocalypse": {
+    "path": "img/machines/tick_apocalypse.webp",
+    "source": "render",
+    "model": "pest_classd_load01",
+    "pose": "attack_melee_jump_loop",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Vulture": {
+   "Rival": {
+    "path": "img/machines/vulture_rival.webp",
+    "source": "render",
+    "model": "firebird_classr1_load01",
+    "pose": "strafe_fwd_01",
+    "size": [
+     720,
+     720
+    ]
+   }
+  },
+  "Wolf": {
+   "Scout": {
+    "path": "img/machines/wolf_scout.webp",
+    "source": "render",
+    "model": "wolf_classa_load01",
+    "pose": "assault_melee_r_fwd",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Soldier": {
+    "path": "img/machines/wolf_soldier.webp",
+    "source": "render",
+    "model": "wolf_classb_load01",
+    "pose": "assault_melee_r_fwd",
+    "size": [
+     720,
+     720
+    ]
+   },
+   "Spetsnaz": {
+    "path": "img/machines/wolf_spetsnaz.webp",
+    "source": "render",
+    "model": "wolf_classc_load01",
+    "pose": "assault_melee_r_fwd",
+    "size": [
+     720,
+     720
+    ]
+   }
+  }
+ }
+}
