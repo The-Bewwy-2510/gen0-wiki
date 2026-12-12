@@ -656,7 +656,7 @@ def weapon_infobox(site, m, w):
             ("Skins", f'<a href="#skins">{n_skin}</a>' if n_skin else "None"),
             ("Placed in world", f'<a href="#where-to-find-it">{n_placed}</a>' if n_placed else "None")]
     sub = esc(CAT_INFO[w["cat"]][0].capitalize())
-    return infobox(w["name"], rows, image="~/" + w["icon"] if w["icon"] else None, subtitle=sub)
+    return infobox(w["name"], rows, image="~/" + w["icon"] if w["icon"] else None, subtitle=sub, zoom=True)
 
 
 def weapon_lead(site, m, w):
@@ -1272,7 +1272,7 @@ def build_throwable(site, m, w):
     ib = infobox(w["name"], [("Category", "Throwable"), ("Pack", pack_tag(site, w["pack"])),
                              ("Stack size", fmt(st.get("stack"))), ("Item", item),
                              ("Placed in world", f'<a href="#where-to-find-it">{len(spots)}</a>' if spots else "None")],
-                 image="~/" + w["icon"] if w["icon"] else None, subtitle="Throwable")
+                 image="~/" + w["icon"] if w["icon"] else None, subtitle="Throwable", zoom=True)
     side = [panel("Item ID", f'<table class="idtab"><tr><td>Item</td><td class="idv">{esc(st["h"])}</td></tr>'
                              "</table>", cls="wside")] if st.get("h") else []
     b = d.get("blast") or {}

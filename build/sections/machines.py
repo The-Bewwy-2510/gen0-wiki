@@ -25,7 +25,7 @@ For the Soviet Scout class link 'Scout class' (or a class anchor such as 'Firebi
 import re
 
 from wiki.site import (esc, slug, norm, fmt, pct, table, bar, fold, note, kv, tag, switcher, maplink, minimap,
-                       REGIONS)
+                       REGIONS, zoomable)
 
 CSS = '<link rel="stylesheet" href="~/assets/machines.css?v=2">'
 STANCES = ("prone", "crouch", "stand", "run")
@@ -104,7 +104,8 @@ CLASS_TAG = {"FNIX": ("FNIX", "fnix"), "Apocalypse": ("Apocalypse", "exp")}
 DASH = '<span class="dim">–</span>'
 CUBE = ('<button type="button" class="swx" disabled title="3D viewer (coming soon)" aria-label="3D viewer (coming '
         'soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/>'
-        '<path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg></button>')
+        '<path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg></button><span class="swwip" title="The 3D viewer is a work '
+        'in progress">WIP</span>')
 NOPIC = ('<div class="mnopic"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M14 30h36l-4-14H18z"/>'
          '<circle cx="32" cy="22" r="4"/><path d="M20 30l-6 14M44 30l6 14M28 30l-2 14M36 30l2 14"/></svg>'
          '<span>No picture yet</span></div>')
@@ -385,6 +386,7 @@ def picture(site, v, small=False, thumb=None):
         return NOPIC if not small else ""
     if small:
         return tag_
+    tag_ = zoomable(tag_)
     if im.get("source") == "render":
         return tag_ + '<span class="swcap">Rendered from the game\'s own 3D model</span>'
     return (tag_ + f'<span class="swcap">Picture: <a href="{esc(im["source"])}" rel="nofollow">Generation Zero '

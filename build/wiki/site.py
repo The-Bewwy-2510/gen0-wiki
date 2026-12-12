@@ -192,13 +192,26 @@ def table(headers, rows, cls="", sortable=True, caption=None, num=None, raw_head
     return "".join(out)
 
 
-def infobox(title, rows, image=None, image_alt="", subtitle=None, cls=""):
-    """Right-hand summary box. rows: list of (label, html) — a row with label None is a full-width sub header."""
+ZOOM_BTN = ('<button type="button" class="zoombtn" title="View larger" aria-label="View larger">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>'
+            '<path d="M15.3 15.3 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>')
+
+
+def zoomable(img_html):
+    """Wrap an <img> so it gets the spyglass button at its bottom right, which opens the picture large over the page
+    (the lightbox in wiki.js)."""
+    return f'<span class="zoomable">{img_html}{ZOOM_BTN}</span>' if img_html else img_html
+
+
+def infobox(title, rows, image=None, image_alt="", subtitle=None, cls="", zoom=False):
+    """Right-hand summary box. rows: list of (label, html) — a row with label None is a full-width sub header.
+    zoom: the picture gets a spyglass button that opens it large."""
     out = [f'<aside class="infobox {cls}"><div class="ibh">{esc(title)}</div>']
     if subtitle:
         out.append(f'<div class="ibs">{subtitle}</div>')
     if image:
-        out.append(f'<div class="ibimg"><img src="{esc(image)}" alt="{esc(image_alt or title)}" loading="lazy"></div>')
+        im = f'<img src="{esc(image)}" alt="{esc(image_alt or title)}" loading="lazy">'
+        out.append(f'<div class="ibimg">{zoomable(im) if zoom else im}</div>')
     out.append("<dl>")
     for label, value in rows:
         if label is None:
@@ -532,7 +545,7 @@ TEMPLATE = """<!doctype html>
 <link rel="preload" href="~/assets/OpenSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="~/assets/OpenSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="~/assets/OpenSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="~/assets/wiki.css?v=4">
+<link rel="stylesheet" href="~/assets/wiki.css?v=5">
 {head_extra}
 </head>
 <body data-section="{section}" style="--bar:{color}" data-root="~/">
@@ -557,7 +570,7 @@ TEMPLATE = """<!doctype html>
   <span><b>[/]</b> SEARCH</span><span><b>[H]</b> HOME</span><span><b>[M]</b> MAP</span>
   <span class="fine">Fan-made. All data read straight from the game files with a custom extraction tool (<a href="~/about.html">about</a>). Generation Zero is a trademark of Systemic Reaction / Avalanche Studios Group.</span>
 </footer>
-<script src="~/assets/wiki.js?v=4"></script>
+<script src="~/assets/wiki.js?v=5"></script>
 </body>
 </html>
 """

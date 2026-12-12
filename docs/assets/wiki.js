@@ -243,6 +243,40 @@
     }));
   });
 
+  // ------------------------------------------------------------------ picture lightbox: <span class="zoomable"><img>
+  // <button class="zoombtn"></button></span> (wiki.site.zoomable). The spyglass button, or a click on the picture,
+  // shows it large over the page; Esc, the close button or a click outside the picture closes it.
+  let lbox = null, lboxBack = null;
+  function closeLightbox() {
+    if (!lbox || lbox.hidden) return;
+    lbox.hidden = true; document.body.classList.remove("lbopen");
+    if (lboxBack) { lboxBack.focus(); lboxBack = null; }
+  }
+  function openLightbox(img, from) {
+    if (!lbox) {
+      lbox = document.createElement("div"); lbox.className = "lightbox"; lbox.hidden = true;
+      lbox.setAttribute("role", "dialog"); lbox.setAttribute("aria-modal", "true");
+      lbox.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+        '<button type="button" class="lbclose" aria-label="Close" title="Close (Esc)">×</button>';
+      lbox.addEventListener("click", e => { if (!e.target.closest("img")) closeLightbox(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+      document.body.appendChild(lbox);
+    }
+    const big = $("img", lbox);
+    big.src = img.currentSrc || img.src; big.alt = img.alt || "";
+    $("figcaption", lbox).textContent = img.alt || "";
+    lbox.setAttribute("aria-label", img.alt || "Picture");
+    lboxBack = from || null;
+    lbox.hidden = false; document.body.classList.add("lbopen");
+    $(".lbclose", lbox).focus();
+  }
+  $$(".zoomable").forEach(z => {
+    const img = $("img", z), btn = $(".zoombtn", z);
+    if (!img || !btn) return;
+    btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openLightbox(img, btn); });
+    img.addEventListener("click", () => openLightbox(img, btn));
+  });
+
   // ------------------------------------------------------------------ mini maps (img/mm: the interactive map's tiles
   // cut into 1024 px tiles by tools/optimize.py, plus a level 0 with the whole world in one 2048 px picture)
   // world units -> level-3 pixels: 8192 + x / 2 (world 32768 units across, 16384 px)
