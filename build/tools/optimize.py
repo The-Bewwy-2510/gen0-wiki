@@ -10,7 +10,11 @@ What it does (each step is safe to run again; it skips work that is already done
             82, as they are already lossy). The data files still name the .png / .jpg; Site.asset() (wiki/site.py) points every reference at the .webp, so nothing else changes.
             Augment icons and their tier frames (264 px, shown at 76 px at most) are scaled to 160 px first.
   machines  docs/img/machines/<type>_<class>.webp (720 px renders, shown at 190 px at most) -> 400 px, plus a
-            128 px copy in docs/img/machines/small/ for the 48 px pictures in lists and cards.
+            128 px copy in docs/img/machines/small/ for the 48 px pictures in lists and cards, and the full 720 px
+            render kept in docs/img/machines/large/ for the spyglass button's big view.
+  large     larger copies of the weapon pictures for the spyglass button's big view: the game's icons (256 x 128
+            weapons, 128 px throwables) scaled up with Lanczos and lightly sharpened to about 512 px, in a large/
+            folder next to each (LARGE below). Site.large() (wiki/site.py) finds them.
   static    build/static/bg.jpg -> bg.webp (behind a dark overlay, so a low quality is invisible);
             build/static/logo.png (608 px, shown at 120 px) -> logo.webp at 240 px.
   fonts     build/fonts/OpenSans-*.woff2 (full fonts, kept as the source) -> build/static/OpenSans-*.woff2 with only
@@ -20,7 +24,7 @@ What it does (each step is safe to run again; it skips work that is already done
             same levels cut into 1024 px tiles (a small map loads one or two small tiles, not up to four big
             ones) and a level 0: the whole world in one 2048 px picture (0/0_0.webp).
 
-Usage:  python tools/optimize.py [icons] [machines] [static] [fonts] [tiles]     (no argument = all)
+Usage:  python tools/optimize.py [icons] [machines] [large] [static] [fonts] [tiles]     (no argument = all)
 """
 import glob, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -32,6 +36,10 @@ DOCS = os.path.join(os.path.dirname(HERE), "docs")
 STATIC = os.path.join(HERE, "static")
 FONTS = os.path.join(HERE, "fonts")
 SMALL_FOLDERS = {"augments": 160}      # folder under docs/img -> largest side in px
+LARGE = ["items/weapons/*.webp",        # pictures under docs/img that get a large/ copy (the zoomable ones)
+         "stock/equipment_grenade_*_alpha.webp", "stock/equipment_molotov_*_alpha.webp",
+         "stock/equipment_snowball_*_alpha.webp"]
+LARGE_PX = 512                          # largest side of the large copies
 
 
 def _icon(path):
@@ -88,11 +96,39 @@ def machines():
             t = im.copy()
             t.thumbnail((128, 128), Image.LANCZOS)
             t.save(sp, "WEBP", quality=88, alpha_quality=90, method=6)
+        lp = os.path.join(folder, "large", os.path.basename(f))
+        if max(im.size) > 400 and not os.path.exists(lp):        # keep the full render for the big view
+            os.makedirs(os.path.dirname(lp), exist_ok=True)
+            im.save(lp, "WEBP", quality=88, alpha_quality=90, method=6)
         if max(im.size) > 400:
             im.thumbnail((400, 400), Image.LANCZOS)
             im.save(f, "WEBP", quality=86, alpha_quality=90, method=6)
             n += 1
     print(f"machines: {n} pictures scaled to 400 px, small copies in img/machines/small/")
+
+
+def _large(path):
+    from PIL import ImageFilter
+    out = os.path.join(os.path.dirname(path), "large", os.path.basename(path))
+    if os.path.exists(out):
+        return 0
+    im = Image.open(path).convert("RGBA")
+    f = LARGE_PX / max(im.size)
+    if f <= 1:
+        return 0
+    big = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
+    r, g, b, a = big.split()       # sharpen the colours only, so the cut-out edge stays clean
+    rgb = Image.merge("RGB", (r, g, b)).filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))
+    big = Image.merge("RGBA", (*rgb.split(), a))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    big.save(out, "WEBP", quality=90, alpha_quality=95, method=6)
+    return 1
+
+
+def large():
+    files = sorted({f for g in LARGE for f in glob.glob(os.path.join(DOCS, "img", g))})
+    n = sum(_large(f) for f in files)
+    print(f"large: {n} new large copies ({len(files)} pictures)")
 
 
 def static():
@@ -191,6 +227,6 @@ def tiles():
 
 
 if __name__ == "__main__":
-    steps = sys.argv[1:] or ["icons", "machines", "static", "fonts", "tiles"]
+    steps = sys.argv[1:] or ["icons", "machines", "large", "static", "fonts", "tiles"]
     for s in steps:
         globals()[s]()
